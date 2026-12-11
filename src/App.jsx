@@ -2,10 +2,12 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { Toaster } from 'react-hot-toast'
 import { ProtectedRoute, AdminRoute, PublicOnlyRoute, AdminPublicRoute } from './routes/guards'
 import InstallPrompt from './components/common/InstallPrompt'
+import ChatWidget from './components/common/ChatWidget'
 import RouteBranding from './components/miawezon/RouteBranding'
 
 import HomePage from './pages/public/HomePage'
 import MenuPage from './pages/public/MenuPage'
+import AvisPage from './pages/public/AvisPage'
 import CartPage from './pages/public/CartPage'
 import CheckoutPage from './pages/public/CheckoutPage'
 import OrderTrackingPage from './pages/public/OrderTrackingPage'
@@ -54,6 +56,7 @@ export default function App() {
         {/* ── Site public ── */}
         <Route path="/" element={<HomePage />} />
         <Route path="/menu" element={<MenuPage />} />
+        <Route path="/avis" element={<AvisPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
         <Route path="/orders/:id/track" element={<ProtectedRoute><OrderTrackingPage /></ProtectedRoute>} />
@@ -100,6 +103,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <InstallPrompt />
+      <ChatWidget />
     </BrowserRouter>
   )
 }
