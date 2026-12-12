@@ -4,6 +4,31 @@ import { MessageCircle, X, Send, Loader2 } from 'lucide-react'
 import api from '../../api/axios'
 import { useT } from '../../i18n'
 
+// Rendu léger : **gras** et liens cliquables, sans dépendance markdown.
+// Produit des noeuds React (pas d'injection HTML) ; les retours à la ligne
+// sont gérés par la classe whitespace-pre-wrap du conteneur.
+function renderRich(text) {
+  if (!text) return null
+  const nodes = []
+  const re = /\*\*([^*]+)\*\*|(https?:\/\/[^\s)]+)/g
+  let last = 0
+  let key = 0
+  let m
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) nodes.push(text.slice(last, m.index))
+    if (m[1] !== undefined) {
+      nodes.push(<strong key={key++}>{m[1]}</strong>)
+    } else if (m[2]) {
+      nodes.push(
+        <a key={key++} href={m[2]} target="_blank" rel="noopener noreferrer" className="underline text-primary">{m[2]}</a>
+      )
+    }
+    last = re.lastIndex
+  }
+  if (last < text.length) nodes.push(text.slice(last))
+  return nodes
+}
+
 // Assistant conversationnel flottant (site). Appelle POST /assistant/chat.
 export default function ChatWidget() {
   const { t, lang } = useT()
@@ -66,8 +91,8 @@ export default function ChatWidget() {
           </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-cream">
             {messages.map((m, i) => (
-              <div key={i} className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm whitespace-pre-wrap ${m.role === 'user' ? 'ml-auto bg-primary text-white rounded-br-sm' : 'bg-white border border-border text-text-dark rounded-bl-sm'}`}>
-                {m.content}
+              <div key={i} className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm whitespace-pre-wrap break-words ${m.role === 'user' ? 'ml-auto bg-primary text-white rounded-br-sm' : 'bg-white border border-border text-text-dark rounded-bl-sm'}`}>
+                {m.role === 'assistant' ? renderRich(m.content) : m.content}
               </div>
             ))}
             {busy && <div className="bg-white border border-border rounded-2xl rounded-bl-sm px-3 py-2 w-fit"><Loader2 size={16} className="animate-spin text-primary" /></div>}
