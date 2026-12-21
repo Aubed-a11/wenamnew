@@ -1,6 +1,7 @@
 ﻿import { motion } from 'framer-motion'
 import { Clock, Search, ShoppingCart, Star, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../api/axios'
 import Footer from '../../components/common/Footer'
@@ -27,13 +28,30 @@ function SkeletonCard() {
 
 export default function MenuPage() {
   const { t, lang } = useT()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [items, setItems] = useState([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [category, setCategory] = useState('')
-  const [search, setSearch] = useState('')
-  const [searchInput, setSearchInput] = useState('')
+  // Initialise le filtre depuis l'URL (ex. /menu?category=entrees depuis l'accueil)
+  const initialCat = searchParams.get('category') || ''
+  const [category, setCategory] = useState(CATEGORY_KEYS.includes(initialCat) ? initialCat : '')
+  const [search, setSearch] = useState(searchParams.get('search') || '')
+  const [searchInput, setSearchInput] = useState(searchParams.get('search') || '')
   const addItem = useCartStore((s) => s.addItem)
+
+  // Garde l'URL en phase avec le filtre (partage / bouton retour)
+  const selectCategory = (key) => {
+    setCategory(key)
+    const sp = new URLSearchParams(searchParams)
+    if (key) sp.set('category', key); else sp.delete('category')
+    setSearchParams(sp, { replace: true })
+  }
+
+  // Si l'URL change (clic sur une autre catégorie depuis l'accueil), on suit
+  useEffect(() => {
+    const c = searchParams.get('category') || ''
+    setCategory(CATEGORY_KEYS.includes(c) ? c : '')
+  }, [searchParams])
 
   // Affiche le texte dans la langue courante (repli sur le francais)
   const line = (item, field) => (lang === 'en' && item[`${field}En`] ? item[`${field}En`] : item[field])
@@ -43,6 +61,7 @@ export default function MenuPage() {
     const params = new URLSearchParams()
     if (category) params.set('category', category)
     if (search) params.set('search', search)
+    params.set('limit', '100')
     setLoading(true)
     api.get(`/menu?${params}`).then(({ data }) => {
       setItems(data.items || [])
@@ -87,13 +106,13 @@ export default function MenuPage() {
           {/* Categories — horizontally scrollable on mobile */}
           <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {CATEGORY_KEYS.map((key) => (
-              <button key={key || 'all'} onClick={() => setCategory(key)}
+              <button key={key || 'all'} onClick={() => selectCategory(key)}
                 className={`px-4 py-2 rounded-full text-sm font-body font-semibold border transition-all whitespace-nowrap flex-shrink-0 ${category === key ? 'bg-primary text-white border-primary' : 'border-border text-text-medium hover:border-primary'}`}>
                 {catLabel(key)}
               </button>
             ))}
             {(category || search) && (
-              <button onClick={() => { setCategory(''); setSearch(''); setSearchInput('') }}
+              <button onClick={() => { selectCategory(''); setSearch(''); setSearchInput('') }}
                 className="flex items-center gap-1.5 px-3 py-2 text-sm text-text-light hover:text-primary transition-colors whitespace-nowrap flex-shrink-0">
                 <X size={13} /> {t('carte.reset')}
               </button>
