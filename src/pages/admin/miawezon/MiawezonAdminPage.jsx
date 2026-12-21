@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ClipboardList,
-  AlertTriangle, ArrowDown, ArrowUp, Ban, Bell, CheckCircle2, Copy, Download, ExternalLink, Eye, FileCheck, FileDown, Landmark, Loader2, Mail, MessageCircle, RefreshCw, Save, ScanLine,
-  Plus, Search, Send, ShieldCheck, Ticket, Trash2, TrendingUp, UserCheck, Users, Wallet, X, XCircle,
+  AlertTriangle, ArrowDown, ArrowUp, Ban, Bell, CheckCircle2, Copy, Download, ExternalLink, Eye, FileCheck, FileDown, Image as ImageIcon, Landmark, Loader2, Mail, MessageCircle, RefreshCw, Save, ScanLine,
+  Plus, Search, Send, ShieldCheck, Ticket, Trash2, TrendingUp, Upload, UserCheck, Users, Wallet, X, XCircle,
 } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import toast from 'react-hot-toast'
@@ -860,7 +860,97 @@ function MenuTab({ config, reload }) {
 }
 
 // ═══ PAGE ══════════════════════════════════════════════════════════════════
-const TABS = [['dashboard', 'Tableau de bord'], ['orders', 'Commandes'], ['menu', 'Menu du buffet'], ['settings', 'Réglages'], ['waitlist', 'Liste d\'attente']]
+// Partenaires officiels de l'evenement (logo + descriptif, affiches sur la page publique)
+const IMG_HOST = (import.meta.env.VITE_API_URL || 'https://api.wenamfood.com/api').replace(/\/api\/?$/, '')
+const emptyPartner = () => ({ name: '', description: { fr: '', en: '' }, logo: '', url: '' })
+
+function PartnersTab({ config, reload }) {
+  const [items, setItems] = useState(() => (config.event.partners || []).map((p) => ({
+    ...emptyPartner(), ...p, description: { fr: p?.description?.fr || '', en: p?.description?.en || '' },
+  })))
+  const [busy, setBusy] = useState(false)
+  const [upIdx, setUpIdx] = useState(-1)
+
+  const set = (i, patch) => setItems((l) => l.map((p, j) => (j === i ? { ...p, ...patch } : p)))
+  const setDesc = (i, lng, v) => setItems((l) => l.map((p, j) => (j === i ? { ...p, description: { ...p.description, [lng]: v } } : p)))
+  const move = (i, d) => setItems((l) => { const n = [...l]; const j = i + d; if (j < 0 || j >= n.length) return l; [n[i], n[j]] = [n[j], n[i]]; return n })
+  const remove = (i) => setItems((l) => l.filter((_, j) => j !== i))
+
+  const upload = async (i, file) => {
+    if (!file) return
+    const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|heic|heif|gif|bmp|svg)$/i.test(file.name)
+    if (!isImage) { toast.error('Fichier image requis'); return }
+    if (file.size > 15 * 1024 * 1024) { toast.error('Image trop lourde (max 15MB)'); return }
+    setUpIdx(i)
+    try {
+      const fd = new FormData(); fd.append('image', file)
+      const { data } = await api.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const full = data.url.startsWith('http') ? data.url : `${IMG_HOST}${data.url}`
+      set(i, { logo: full })
+      toast.success('Logo ajouté')
+    } catch (e) { toast.error(errMsg(e)) } finally { setUpIdx(-1) }
+  }
+
+  const save = async () => {
+    const clean = items.filter((p) => p.name.trim() || p.logo)
+    if (clean.some((p) => !p.name.trim())) { toast.error('Chaque partenaire doit avoir un nom'); return }
+    setBusy(true)
+    try {
+      await api.put('/miawezon/admin/event', { partners: clean })
+      toast.success('Partenaires enregistrés')
+      reload()
+    } catch (e) { toast.error(errMsg(e)) } finally { setBusy(false) }
+  }
+
+  return (
+    <Card className="lg:col-span-2 space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="font-display text-lg font-bold text-text-dark flex items-center gap-2"><Users size={18} className="text-primary" /> Partenaires officiels</p>
+        <span className="text-xs text-text-light">Logo et descriptif. Affichés sur la page publique de l'évènement une fois celui-ci publié.</span>
+      </div>
+
+      {items.length === 0 && <p className="text-sm text-text-light">Aucun partenaire pour le moment. Ajoutez-en un ci-dessous.</p>}
+
+      <div className="space-y-3">
+        {items.map((p, i) => (
+          <div key={i} className="rounded-xl border border-cream-warm p-4 grid md:grid-cols-[auto_1fr] gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <div className="h-24 w-24 rounded-xl border border-border bg-cream flex items-center justify-center overflow-hidden">
+                {p.logo ? <img src={p.logo} alt="" className="h-full w-full object-contain" /> : <ImageIcon size={24} className="text-text-light" />}
+              </div>
+              <label className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-primary hover:border-primary cursor-pointer">
+                {upIdx === i ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} Logo
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(i, e.target.files?.[0])} />
+              </label>
+            </div>
+            <div className="flex items-start gap-2">
+              <div className="flex-1 space-y-2">
+                <L label="Nom du partenaire"><input className="input !py-2" value={p.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Nom de la structure" /></L>
+                <L label="Descriptif (français)"><textarea className="input !py-2 min-h-[64px]" value={p.description.fr} onChange={(e) => setDesc(i, 'fr', e.target.value)} placeholder="Qui est ce partenaire, son rôle dans l'évènement…" /></L>
+                <L label="Descriptif (anglais, optionnel)"><textarea className="input !py-2 min-h-[64px]" value={p.description.en} onChange={(e) => setDesc(i, 'en', e.target.value)} placeholder="English description (optionnel)" /></L>
+                <L label="Site web (optionnel)"><input className="input !py-2" value={p.url} onChange={(e) => set(i, { url: e.target.value })} placeholder="https://…" /></L>
+              </div>
+              <div className="flex flex-col gap-1">
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded-lg border border-border text-text-light hover:text-primary disabled:opacity-40" aria-label="Monter"><ArrowUp size={14} /></button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} className="p-1.5 rounded-lg border border-border text-text-light hover:text-primary disabled:opacity-40" aria-label="Descendre"><ArrowDown size={14} /></button>
+                <button type="button" onClick={() => remove(i)} className="p-1.5 rounded-lg border border-border text-text-light hover:text-red-600" aria-label="Supprimer"><Trash2 size={14} /></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onClick={() => setItems((l) => [...l, emptyPartner()])} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:border-primary"><Plus size={14} /> Ajouter un partenaire</button>
+        <button onClick={save} disabled={busy} className="rounded-lg bg-primary text-white px-4 py-2 text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Enregistrer les partenaires
+        </button>
+      </div>
+    </Card>
+  )
+}
+
+const TABS = [['dashboard', 'Tableau de bord'], ['orders', 'Commandes'], ['menu', 'Menu du buffet'], ['settings', 'Réglages'], ['partners', 'Partenaires'], ['waitlist', 'Liste d\'attente']]
 
 export default function MiawezonAdminPage() {
   const [params, setParams] = useSearchParams()
@@ -918,6 +1008,7 @@ export default function MiawezonAdminPage() {
           {tab === 'orders' && <OrdersTab openRequest={openRequest} validationHours={validationHours} pending={pending} onChanged={refresh} />}
           {tab === 'settings' && <SettingsTab key={config.event.salesOpenAt + config.event.published + config.event.paymentMode} config={config} reload={reload} />}
           {tab === 'menu' && <MenuTab key={JSON.stringify(config.event.menu || [])} config={config} reload={reload} />}
+          {tab === 'partners' && <PartnersTab key={JSON.stringify(config.event.partners || [])} config={config} reload={reload} />}
           {tab === 'waitlist' && <WaitlistTab config={config} />}
         </>
       )}

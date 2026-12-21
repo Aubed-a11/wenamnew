@@ -60,6 +60,8 @@ const en = {
     audienceTitle: 'A table open to all',
     audienceSub: 'MIAWÉZON is not just for Beninese people: it is an invitation to discover Benin, open to everyone.',
     storyTitle: 'Brought to you by Wênam',
+    partnersTitle: 'Official partners',
+    partnersSub: 'They support MIAWÉZON and make the event possible.',
     bannerCta: 'Discover the event',
     bannerOpen: 'Tickets on sale',
     previewNote: 'Admin preview: this section is not visible to the public yet.',

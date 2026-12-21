@@ -244,6 +244,30 @@ export default function MiawezonPage() {
         </div>
       </section>
 
+      {/* PARTENAIRES OFFICIELS */}
+      {ev.partners?.length > 0 && (
+        <section className="max-w-[1280px] mx-auto px-5 py-14 md:py-16">
+          <SectionTitle>{t('mz.partnersTitle')}</SectionTitle>
+          <p className="mt-3 text-text-medium text-sm md:text-base max-w-2xl">{t('mz.partnersSub')}</p>
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {ev.partners.map((p, i) => {
+              const card = (
+                <div className="h-full rounded-2xl bg-white border border-border p-6 flex flex-col items-center text-center gap-3">
+                  {p.logo
+                    ? <img src={p.logo} alt={p.name} loading="lazy" className="h-20 w-full object-contain" />
+                    : <div className="h-20 flex items-center justify-center font-display text-xl font-bold text-primary-dark">{p.name}</div>}
+                  <h3 className="font-display text-lg font-bold text-text-dark">{p.name}</h3>
+                  {pick(p.description) && <p className="text-sm text-text-medium leading-relaxed">{pick(p.description)}</p>}
+                </div>
+              )
+              return p.url
+                ? <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="block h-full transition hover:-translate-y-0.5">{card}</a>
+                : <div key={i} className="h-full">{card}</div>
+            })}
+          </div>
+        </section>
+      )}
+
       <Footer />
     </div>
   )

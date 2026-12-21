@@ -60,6 +60,8 @@ const fr = {
     audienceTitle: 'Une table ouverte à tous',
     audienceSub: 'MIAWÉZON n\'est pas un événement réservé aux Béninois : c\'est une invitation à découvrir le Bénin, ouverte à tous.',
     storyTitle: 'Porté par Wênam',
+    partnersTitle: 'Partenaires officiels',
+    partnersSub: 'Ils soutiennent MIAWÉZON et rendent l\'évènement possible.',
     bannerCta: 'Découvrir l\'événement',
     bannerOpen: 'Billetterie ouverte',
     previewNote: 'Aperçu administrateur : la rubrique n\'est pas encore visible du public.',
