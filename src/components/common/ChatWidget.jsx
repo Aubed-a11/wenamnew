@@ -37,14 +37,26 @@ export default function ChatWidget() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [messages, setMessages] = useState([])
+  // L'evenement MIAWEZON n'est evoque dans l'accueil que s'il est public (dashboard)
+  const [eventPublic, setEventPublic] = useState(false)
   const endRef = useRef(null)
 
   // Masque l'assistant dans l'espace admin et sur les pages de billet/scan
   const hidden = pathname.startsWith('/admin') || pathname.startsWith('/miawezon/billet')
 
+  // Etat public de l'evenement, pour choisir le message d'accueil (sans MIAWEZON tant que prive)
+  useEffect(() => {
+    if (hidden) return
+    let active = true
+    api.get('/miawezon/event')
+      .then(({ data }) => { if (active) setEventPublic(!!data?.event?.published) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [hidden])
+
   useEffect(() => {
     if (open && messages.length === 0) {
-      setMessages([{ role: 'assistant', content: t('assistant.greeting') }])
+      setMessages([{ role: 'assistant', content: t(eventPublic ? 'assistant.greeting' : 'assistant.greetingNoEvent') }])
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 

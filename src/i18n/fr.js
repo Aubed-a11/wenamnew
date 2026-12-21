@@ -124,6 +124,7 @@ const fr = {
     placeholder: 'Votre message...',
     send: 'Envoyer',
     greeting: 'Bonjour ! Je peux vous renseigner sur le menu, l\'évènement MIAWÉZON ou prendre une réservation. Que puis-je faire pour vous ?',
+    greetingNoEvent: 'Bonjour ! Je peux vous renseigner sur notre menu ou prendre une réservation. Que puis-je faire pour vous ?',
     reserved: 'Votre réservation est bien notée, nous vous recontactons pour confirmer.',
     error: 'Désolé, une erreur est survenue. Réessayez dans un instant.',
   },

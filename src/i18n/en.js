@@ -124,6 +124,7 @@ const en = {
     placeholder: 'Your message...',
     send: 'Send',
     greeting: 'Hello! I can help with the menu, the MIAWÉZON event, or take a reservation. How can I help?',
+    greetingNoEvent: 'Hello! I can help with our menu or take a reservation. How can I help?',
     reserved: 'Your reservation is noted, we will contact you to confirm.',
     error: 'Sorry, something went wrong. Please try again in a moment.',
   },
